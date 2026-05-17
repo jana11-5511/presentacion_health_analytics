@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="presentacion_files/libs/clipboard/clipboard.min.js"></script>
+<script src="presentacion_files/libs/quarto-html/tabby.min.js"></script>
+<script src="presentacion_files/libs/quarto-html/popper.min.js"></script>
+<script src="presentacion_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="presentacion_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="presentacion_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="presentacion_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <title>Health Analytics for Public Health</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="presentacion_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="presentacion_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="presentacion_files/libs/revealjs/dist/theme/quarto-fbf17bfb8c30be8d3711031f68f78c6f.css">
+  <link href="presentacion_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="presentacion_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="presentacion_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="presentacion_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+  
+  <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Health Analytics for Public Health</h1>
+
+<div class="quarto-title-authors">
+</div>
+
+</section>
+<section id="section" class="slide level2 no-header">
+<h2></h2>
+<div class="hero-slide">
+  <p class="hero-eyebrow">OMS · Health Analytics for Public Health</p>
+  <h1 class="hero-title">¿Por qué la gente<br>vive más o menos?</h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Una mirada analítica a los determinantes<br>de la esperanza de vida global</p>
+  <p class="hero-authors">Claudia Balseiros &nbsp;·&nbsp; Jana Mairal &nbsp;·&nbsp; Pablo Rocabert</p>
+</div>
+</section>
+<section id="el-problema" class="slide level2">
+<h2>El Problema</h2>
+<div class="slide-body">
+  <span class="section-label">01 · El Problema</span>
+  <h2 class="slide-title">¿Por qué la gente vive más o menos?</h2>
+  <p class="slide-sub">La respuesta parece obvia. No lo es.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="col-stack">
+      <div class="warning-card">
+        <span class="card-label red">Lo que parece obvio</span>
+        <div class="card-body">
+          "Más dinero → vives más"<br>
+          "Mejor sanidad → vives más"<br>
+          "Países ricos = países longevos"
+        </div>
+      </div>
+      <div class="insight-card">
+        <span class="card-label cyan">La realidad</span>
+        <div class="card-body">
+          <strong class="fw-bold text-secondary">Eswatini</strong> (PIB medio) → EV
+          <strong class="text-red">42 años</strong> en 2005<br>
+          <strong class="fw-bold text-secondary">Bangladesh</strong> (PIB bajo) → supera predicciones
+          <strong class="text-green">+5.8 años</strong><br>
+          <strong class="fw-bold text-secondary">Rusia</strong> (PIB alto) → pierde
+          <strong class="text-red">−7 años</strong> respecto al modelo
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-panel" style="height:100%;">
+      <div style="font-size:1.8rem; margin-bottom:0.8rem;">🏥</div>
+      <p style="font-size:1.1rem; font-weight:800; color:var(--text-primary); letter-spacing:-0.02em; margin:0 0 0.7rem 0;">La OMS necesita saber:</p>
+      <div class="card-body">
+        ✓ Qué palancas mover para ganar años de vida<br>
+        ✓ Dónde invertir primero para mayor impacto<br>
+        ✓ Coeficientes interpretables — no cajas negras<br>
+        ✓ Un simulador interactivo para decisores
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="datos" class="slide level2">
+<h2>Datos</h2>
+<div id="32d1b187" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="slide-body">
+  <span class="section-label">02 · Datos</span>
+  <h2 class="slide-title">8 datasets, 1 panel limpio</h2>
+  <p class="slide-sub">Our World in Data · OMS · Banco Mundial · UNODC</p>
+
+  <div class="two-col-wide" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      
+<table class="dataframe table-clean caption-top" data-border="1">
+<thead>
+<tr class="header" style="text-align: right;">
+<th data-quarto-table-cell-role="th">Dataset</th>
+<th data-quarto-table-cell-role="th">Filas</th>
+<th data-quarto-table-cell-role="th">Paises</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>life_expectancy_clean</td>
+<td>4.700</td>
+<td>235</td>
+</tr>
+<tr class="even">
+<td>global_vaccination_coverage</td>
+<td>7.897</td>
+<td>202</td>
+</tr>
+<tr class="odd">
+<td>public_healthcare_spending_share_gdp</td>
+<td>4.014</td>
+<td>204</td>
+</tr>
+<tr class="even">
+<td>poverty_clean</td>
+<td>1.509</td>
+<td>161</td>
+</tr>
+<tr class="odd">
+<td>deaths_by_cause_clean</td>
+<td>4.080</td>
+<td>204</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+
+    <div class="col-stack">
+      <div class="amber-card">
+        <span class="card-label amber">Outliers → preservados</span>
+        <div class="card-body">Eswatini, Qatar y El Salvador son fenómenos reales, no errores.</div>
+      </div>
+      <div class="insight-card">
+        <span class="card-label cyan">deaths_by_cause → normalizado</span>
+        <div class="card-body">Se convierte a tasa por 100k habitantes.</div>
+      </div>
+      <div class="violet-card">
+        <span class="card-label violet">IPV1 → excluida</span>
+        <div class="card-body">83.6% nulos. Proxy de riqueza, no de vacunación.</div>
+      </div>
+      <div class="glass-card" style="text-align:center; margin-top:auto;">
+        <span class="card-label muted">Panel final</span>
+        <div class="stat-big">1.460 obs · 148 países</div>
+        <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;">inner joins · sin imputación</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+</div>
+</section>
+<section id="correlaciones" class="slide level2">
+<h2>Correlaciones</h2>
+<div id="42a9d5d6" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="slide-body">
+  <span class="section-label">03 · Correlaciones</span>
+  <h2 class="slide-title">Los números — y lo que realmente significan</h2>
+  <p class="slide-sub">Pearson r con la esperanza de vida. 148 países, 2000–2019.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      
+<table class="dataframe table-clean caption-top" data-border="1">
+<thead>
+<tr class="header" style="text-align: right;">
+<th data-quarto-table-cell-role="th">Variable</th>
+<th data-quarto-table-cell-role="th">Pearson r</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PIB per capita (log10)</td>
+<td>+0.835</td>
+</tr>
+<tr class="even">
+<td>Pobreza &lt;$6.85/dia</td>
+<td>-0.872</td>
+</tr>
+<tr class="odd">
+<td>Gasto sanitario (% PIB)</td>
+<td>+0.540</td>
+</tr>
+<tr class="even">
+<td>Mortalidad neonatal</td>
+<td>-0.864</td>
+</tr>
+<tr class="odd">
+<td>Alzheimer / demencias</td>
+<td>+0.691</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+
+    <div class="violet-card" style="height:fit-content;">
+      <span class="card-label violet">Alzheimer correlaciona +0.69 con EV</span>
+      <div class="card-body">
+        No es causalidad. Los países con alta esperanza de vida sobreviven lo suficiente para desarrollar enfermedades de la vejez.<br><br>
+        <strong class="fw-bold text-secondary">La correlación positiva refleja riqueza sanitaria, no riesgo.</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+</div>
+</section>
+<section id="decisión-metodológica" class="slide level2">
+<h2>Decisión metodológica</h2>
+<div class="slide-body">
+  <span class="section-label">04 · Decisión metodológica</span>
+  <h2 class="slide-title">¿Por qué no usamos causas de muerte en el modelo?</h2>
+  <p class="slide-sub">Evitar circularidad estadística — mediadores vs. determinantes.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="card">
+      <div class="flow-node cyan" style="margin-bottom:0.4rem;">
+        <div class="flow-node-label cyan">PIB · Pobreza · Vacunación</div>
+        <div class="flow-node-sub">Determinantes estructurales</div>
+      </div>
+      <div class="flow-arrow">↓ determina</div>
+      <div class="flow-node red" style="margin-bottom:0.4rem;">
+        <div class="flow-node-label red">Mortalidad neonatal · TB · VIH</div>
+        <div class="flow-node-sub">Variables mediadoras</div>
+      </div>
+      <div class="flow-arrow">↓ determina</div>
+      <div class="flow-node green">
+        <div class="flow-node-label green">Esperanza de Vida</div>
+        <div class="flow-node-sub">Target</div>
+      </div>
+    </div>
+
+    <div class="warning-card" style="height:fit-content;">
+      <span class="card-label red">Si incluimos TB + PIB juntos</span>
+      <div class="card-body">
+        PIB bajo → TB alta → EV baja: ya está capturado por PIB solo.<br><br>
+        Introducir mediadores con el determinante genera <strong class="fw-bold text-secondary">circularidad estadística</strong> y coeficientes no interpretables.
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="validación-sin-trampa" class="slide level2">
+<h2>Validación sin trampa</h2>
+<div class="slide-body">
+  <span class="section-label">05 · Validación</span>
+  <h2 class="slide-title">Data Leakage — el error que nadie menciona</h2>
+  <p class="slide-sub">Cómo evitamos que el modelo aprenda el nivel base de cada país.</p>
+
+  <div class="two-col" style="margin-bottom:1.1rem;">
+    <div class="warning-card">
+      <span class="card-label red">Split aleatorio estándar</span>
+      <div class="card-body">El modelo memoriza el nivel base del país sin generalizar a países nuevos. R² se infla artificialmente.</div>
+    </div>
+    <div class="success-card">
+      <span class="card-label green">GroupKFold(n=5) por país</span>
+      <div class="card-body">El modelo debe predecir países nunca vistos. Es la condición real de uso en producción.</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="callout-stat">
+      <span class="card-label muted">R² CV — métrica definitiva</span>
+      <div class="stat-big text-green">0.760</div>
+    </div>
+    <div class="callout-stat">
+      <span class="card-label muted">RMSE CV</span>
+      <div class="stat-big text-green">3.45 años</div>
+    </div>
+  </div>
+</div>
+</section>
+<section id="elección-del-modelo" class="slide level2">
+<h2>Elección del Modelo</h2>
+<div class="slide-body">
+  <span class="section-label">06 · Elección del Modelo</span>
+  <h2 class="slide-title">OLS gana a Random Forest</h2>
+  <p class="slide-sub">No por precisión — por accionabilidad.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="warning-card">
+      <span class="card-label red">Random Forest</span>
+      <div class="card-body">
+        Caja negra — sin coeficientes interpretables<br>
+        Decisores OMS no pueden actuar sobre feature importances<br>
+        Intervalos de confianza no analíticos
+      </div>
+    </div>
+
+    <div class="success-card">
+      <span class="card-label green">OLS Socioeconómico</span>
+      <div class="card-body">
+        Coeficientes en años/SD — directamente accionables<br>
+        Intervalos de confianza analíticos<br>
+        El cliente puede simular políticas concretas
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="resultados-del-modelo" class="slide level2">
+<h2>Resultados del Modelo</h2>
+<div id="b6cc5a77" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="slide-body">
+  <span class="section-label">07 · Resultados del Modelo</span>
+  <h2 class="slide-title">¿Cuántos años gana cada palanca?</h2>
+  <p class="slide-sub">Coeficientes estandarizados OLS — años de vida por desviación estándar.</p>
+
+  <div class="two-col-wide" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      
+<table class="dataframe table-clean caption-top" data-border="1">
+<thead>
+<tr class="header" style="text-align: right;">
+<th data-quarto-table-cell-role="th">Variable</th>
+<th data-quarto-table-cell-role="th">Anos / SD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gdp_log</td>
+<td>3.356</td>
+</tr>
+<tr class="even">
+<td>share_below_6_85</td>
+<td>-2.020</td>
+</tr>
+<tr class="odd">
+<td>MCV1</td>
+<td>0.757</td>
+</tr>
+<tr class="even">
+<td>health_spending_pct_gdp</td>
+<td>0.567</td>
+</tr>
+<tr class="odd">
+<td>DTP3</td>
+<td>0.537</td>
+</tr>
+</tbody>
+</table>
+
+    </div>
+
+    <div class="col-stack">
+      <div class="insight-card">
+        <span class="card-label cyan">PIB (log)</span>
+        <div class="card-body">Rendimientos decrecientes. Los países ricos ganan menos por cada dólar adicional.</div>
+      </div>
+      <div class="success-card">
+        <span class="card-label green">Vacunas — mejor ROI</span>
+        <div class="card-body">Impacto altísimo por cada SD invertida. La intervención más coste-eficiente del modelo.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+</div>
+</section>
+<section id="análisis-de-residuos" class="slide level2">
+<h2>Análisis de Residuos</h2>
+<div class="slide-body">
+  <span class="section-label">08 · Análisis de Residuos</span>
+  <h2 class="slide-title">Tres países que explican el mundo</h2>
+  <p class="slide-sub">Lo que el modelo no puede predecir revela lo que los datos no capturan.</p>
+
+  <div class="three-col" style="flex:1; align-items:stretch; margin-top:0.5rem;">
+
+    <div class="residual-card">
+      <div class="residual-flag">🇸🇿</div>
+      <div class="residual-country">Eswatini</div>
+      <div class="residual-delta negative">−18.5 años</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Epidemia VIH/SIDA.<br>
+        <span class="text-muted">Variable estructural omitida en el modelo socioeconómico.</span>
+      </div>
+    </div>
+
+    <div class="residual-card">
+      <div class="residual-flag">🇧🇩</div>
+      <div class="residual-country">Bangladesh</div>
+      <div class="residual-delta positive">+5.8 años</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Sistema sanitario altamente eficiente.<br>
+        <span class="text-green" style="font-weight:600;">Diseño institucional &gt; renta</span>
+      </div>
+    </div>
+
+    <div class="residual-card">
+      <div class="residual-flag">🇷🇺</div>
+      <div class="residual-country">Rusia</div>
+      <div class="residual-delta neutral">−7.0 años</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Alcoholismo masculino crónico.<br>
+        <span class="text-muted">Factor cultural no capturado por variables económicas.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="dashboard" class="slide level2">
+<h2>Dashboard</h2>
+<div class="slide-body">
+  <span class="section-label">09 · Dashboard</span>
+  <h2 class="slide-title">Del análisis a la acción — en tiempo real</h2>
+  <p class="slide-sub">Simulador interactivo para decisores de política sanitaria.</p>
+
+  <div class="iframe-wrap" style="flex:1;">
+    <iframe src="https://health-analytics-dashboard-hocszsaufegplzrhfw27yy.streamlit.app/?embed=true" data-external="1"></iframe>
+  </div>
+</div>
+</section>
+<section id="honestidad-metodológica" class="slide level2">
+<h2>Honestidad metodológica</h2>
+<div class="slide-body">
+  <span class="section-label">10 · Honestidad metodológica</span>
+  <h2 class="slide-title">Lo que el modelo no puede hacer</h2>
+  <p class="slide-sub">Transparencia sobre limitaciones — parte del análisis, no del apéndice.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="col-stack">
+      <div class="warning-card">
+        <span class="card-label red">Autocorrelación temporal</span>
+        <div class="card-body">Durbin-Watson = 0.401. El modelo no controla efectos fijos por país. Los residuos son temporalmente dependientes.</div>
+      </div>
+      <div class="amber-card">
+        <span class="card-label amber">Variables omitidas</span>
+        <div class="card-body">Calidad institucional, conflictos armados, tasas de VIH. Eswatini lo demuestra con −18.5 años de residuo.</div>
+      </div>
+    </div>
+
+    <div class="callout-panel" style="flex:1;">
+      <span class="card-label cyan" style="margin-bottom:0.8rem;">¿Por qué OLS igualmente?</span>
+      <div class="card-body">
+        La OMS necesita coeficientes accionables.<br><br>
+        Un modelo con efectos fijos o Bayesiano daría mejor ajuste pero no permitiría responder:<br><br>
+        <strong class="fw-bold text-secondary">"¿Cuántos años gana Bangladesh si sube vacunación un 10%?"</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="conclusiones" class="slide level2">
+<h2>Conclusiones</h2>
+<div class="slide-body">
+  <span class="section-label">11 · Conclusiones</span>
+  <h2 class="slide-title">Cuatro cosas que aprendimos</h2>
+  <p class="slide-sub">Hallazgos con implicaciones directas de política sanitaria global.</p>
+
+  <div class="two-col" style="flex:1;">
+
+    <div class="conclusion-card" style="border-top:3px solid var(--cyan);">
+      <span class="card-label cyan">01</span>
+      <div class="card-title">La pobreza es la palanca más potente</div>
+      <div class="card-body">El PIB importa pero tiene rendimientos decrecientes. Reducir pobreza extrema mueve más años de vida por dólar invertido.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--green);">
+      <span class="card-label green">02</span>
+      <div class="card-title">Las vacunas tienen el mejor ROI por coste</div>
+      <div class="card-body">Impacto altísimo por cada SD invertida. La intervención más coste-eficiente del modelo socioeconómico.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--violet);">
+      <span class="card-label violet">03</span>
+      <div class="card-title">OLS no es el modelo "de los pobres"</div>
+      <div class="card-body">Es la elección correcta cuando el cliente necesita coeficientes interpretables y simulación directa de políticas.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--amber);">
+      <span class="card-label amber">04</span>
+      <div class="card-title">El diseño institucional supera a la renta</div>
+      <div class="card-body">Bangladesh muestra que un sistema sanitario bien diseñado puede ganar +5.8 años sobre lo que predice el modelo económico.</div>
+    </div>
+
+  </div>
+</div>
+</section>
+<section id="section-1" class="slide level2 no-header">
+<h2></h2>
+<div class="hero-slide">
+  <p class="hero-eyebrow">OMS · Health Analytics for Public Health</p>
+  <h1 class="hero-title">Gracias.</h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Claudia Balseiros &nbsp;·&nbsp; Jana Mairal &nbsp;·&nbsp; Pablo Rocabert</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="presentacion_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="presentacion_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="presentacion_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="presentacion_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

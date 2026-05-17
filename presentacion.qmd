@@ -1,0 +1,482 @@
+---
+title: "Health Analytics for Public Health"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    width: 1280
+    height: 720
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    chalkboard: false
+    center: false
+    controls: true
+    progress: true
+    hash: true
+execute:
+  echo: false
+  warning: false
+  message: false
+jupyter: python3
+---
+
+```{python}
+import pandas as pd
+import numpy as np
+from pathlib import Path
+from IPython.display import HTML, display
+
+DATA = Path("data")
+
+life    = pd.read_csv(DATA / "life_expectancy_clean.csv")
+vacc    = pd.read_csv(DATA / "global_vaccination_coverage.csv")
+health  = pd.read_csv(DATA / "public_healthcare_spending_share_gdp.csv")
+poverty = pd.read_csv(DATA / "poverty_clean.csv")
+deaths  = pd.read_csv(DATA / "deaths_by_cause_clean.csv")
+panel   = pd.read_csv(DATA / "panel_model_final.csv")
+coef    = pd.read_csv(DATA / "coeficientes_modelo_socioeconomico.csv")
+
+def nuniq(df):
+    for c in ["Entity", "Code"]:
+        if c in df.columns:
+            return df[c].nunique()
+    return np.nan
+
+datasets = pd.DataFrame([
+    ["life_expectancy_clean",                len(life),    nuniq(life)],
+    ["global_vaccination_coverage",          len(vacc),    nuniq(vacc)],
+    ["public_healthcare_spending_share_gdp", len(health),  nuniq(health)],
+    ["poverty_clean",                        len(poverty), nuniq(poverty)],
+    ["deaths_by_cause_clean",                len(deaths),  nuniq(deaths)],
+], columns=["Dataset", "Filas", "Paises"])
+
+datasets["Filas"]  = datasets["Filas"].map(lambda x: f"{int(x):,}".replace(",", "."))
+datasets["Paises"] = datasets["Paises"].map(
+    lambda x: f"{int(x):,}".replace(",", ".") if pd.notna(x) else "-"
+)
+datasets_html = datasets.to_html(index=False, escape=False, classes="table-clean")
+
+corr = pd.DataFrame([
+    ["PIB per capita (log10)", "+0.835"],
+    ["Pobreza <$6.85/dia",    "-0.872"],
+    ["Gasto sanitario (% PIB)","+0.540"],
+    ["Mortalidad neonatal",   "-0.864"],
+    ["Alzheimer / demencias", "+0.691"],
+], columns=["Variable", "Pearson r"])
+corr_html = corr.to_html(index=False, escape=False, classes="table-clean")
+
+coef_view = coef.copy()
+if "coef_standardized_years_per_sd" in coef_view.columns:
+    coef_view = coef_view[["variable", "coef_standardized_years_per_sd"]].copy()
+    coef_view["coef_standardized_years_per_sd"] = coef_view["coef_standardized_years_per_sd"].round(3)
+    coef_view = coef_view.rename(columns={
+        "variable": "Variable",
+        "coef_standardized_years_per_sd": "Anos / SD"
+    })
+elif "coef" in coef_view.columns:
+    coef_view = coef_view[["variable", "coef"]].copy()
+    coef_view = coef_view.rename(columns={"variable": "Variable", "coef": "Anos / SD"})
+coef_html = coef_view.to_html(index=False, escape=False, classes="table-clean")
+```
+
+## {.no-header}
+
+```{=html}
+<div class="hero-slide">
+  <p class="hero-eyebrow">OMS &middot; Health Analytics for Public Health</p>
+  <h1 class="hero-title">&iquest;Por qu&eacute; la gente<br>vive m&aacute;s o menos?</h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Una mirada anal&iacute;tica a los determinantes<br>de la esperanza de vida global</p>
+  <p class="hero-authors">Claudia Balseiros &nbsp;&middot;&nbsp; Jana Mairal &nbsp;&middot;&nbsp; Pablo Rocabert</p>
+</div>
+```
+
+## El Problema
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">01 &middot; El Problema</span>
+  <h2 class="slide-title">&iquest;Por qu&eacute; la gente vive m&aacute;s o menos?</h2>
+  <p class="slide-sub">La respuesta parece obvia. No lo es.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="col-stack">
+      <div class="warning-card">
+        <span class="card-label red">Lo que parece obvio</span>
+        <div class="card-body">
+          "M&aacute;s dinero &rarr; vives m&aacute;s"<br>
+          "Mejor sanidad &rarr; vives m&aacute;s"<br>
+          "Pa&iacute;ses ricos = pa&iacute;ses longevos"
+        </div>
+      </div>
+      <div class="insight-card">
+        <span class="card-label cyan">La realidad</span>
+        <div class="card-body">
+          <strong class="fw-bold text-secondary">Eswatini</strong> (PIB medio) &rarr; EV
+          <strong class="text-red">42 a&ntilde;os</strong> en 2005<br>
+          <strong class="fw-bold text-secondary">Bangladesh</strong> (PIB bajo) &rarr; supera predicciones
+          <strong class="text-green">+5.8 a&ntilde;os</strong><br>
+          <strong class="fw-bold text-secondary">Rusia</strong> (PIB alto) &rarr; pierde
+          <strong class="text-red">&minus;7 a&ntilde;os</strong> respecto al modelo
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-panel" style="height:100%;">
+      <div style="font-size:1.8rem; margin-bottom:0.8rem;">&#127973;</div>
+      <p style="font-size:1.1rem; font-weight:800; color:var(--text-primary); letter-spacing:-0.02em; margin:0 0 0.7rem 0;">La OMS necesita saber:</p>
+      <div class="card-body">
+        &check; Qu&eacute; palancas mover para ganar a&ntilde;os de vida<br>
+        &check; D&oacute;nde invertir primero para mayor impacto<br>
+        &check; Coeficientes interpretables &mdash; no cajas negras<br>
+        &check; Un simulador interactivo para decisores
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+## Datos
+
+```{python}
+display(HTML(f"""
+<div class="slide-body">
+  <span class="section-label">02 &middot; Datos</span>
+  <h2 class="slide-title">8 datasets, 1 panel limpio</h2>
+  <p class="slide-sub">Our World in Data &middot; OMS &middot; Banco Mundial &middot; UNODC</p>
+
+  <div class="two-col-wide" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      {datasets_html}
+    </div>
+
+    <div class="col-stack">
+      <div class="amber-card">
+        <span class="card-label amber">Outliers &rarr; preservados</span>
+        <div class="card-body">Eswatini, Qatar y El Salvador son fen&oacute;menos reales, no errores.</div>
+      </div>
+      <div class="insight-card">
+        <span class="card-label cyan">deaths_by_cause &rarr; normalizado</span>
+        <div class="card-body">Se convierte a tasa por 100k habitantes.</div>
+      </div>
+      <div class="violet-card">
+        <span class="card-label violet">IPV1 &rarr; excluida</span>
+        <div class="card-body">83.6% nulos. Proxy de riqueza, no de vacunaci&oacute;n.</div>
+      </div>
+      <div class="glass-card" style="text-align:center; margin-top:auto;">
+        <span class="card-label muted">Panel final</span>
+        <div class="stat-big">1.460 obs &middot; 148 pa&iacute;ses</div>
+        <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;">inner joins &middot; sin imputaci&oacute;n</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+"""))
+```
+
+## Correlaciones
+
+```{python}
+display(HTML(f"""
+<div class="slide-body">
+  <span class="section-label">03 &middot; Correlaciones</span>
+  <h2 class="slide-title">Los n&uacute;meros &mdash; y lo que realmente significan</h2>
+  <p class="slide-sub">Pearson r con la esperanza de vida. 148 pa&iacute;ses, 2000&ndash;2019.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      {corr_html}
+    </div>
+
+    <div class="violet-card" style="height:fit-content;">
+      <span class="card-label violet">Alzheimer correlaciona +0.69 con EV</span>
+      <div class="card-body">
+        No es causalidad. Los pa&iacute;ses con alta esperanza de vida sobreviven lo suficiente para desarrollar enfermedades de la vejez.<br><br>
+        <strong class="fw-bold text-secondary">La correlaci&oacute;n positiva refleja riqueza sanitaria, no riesgo.</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+"""))
+```
+
+## Decisión metodológica
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">04 &middot; Decisi&oacute;n metodol&oacute;gica</span>
+  <h2 class="slide-title">&iquest;Por qu&eacute; no usamos causas de muerte en el modelo?</h2>
+  <p class="slide-sub">Evitar circularidad estad&iacute;stica &mdash; mediadores vs. determinantes.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="card">
+      <div class="flow-node cyan" style="margin-bottom:0.4rem;">
+        <div class="flow-node-label cyan">PIB &middot; Pobreza &middot; Vacunaci&oacute;n</div>
+        <div class="flow-node-sub">Determinantes estructurales</div>
+      </div>
+      <div class="flow-arrow">&darr; determina</div>
+      <div class="flow-node red" style="margin-bottom:0.4rem;">
+        <div class="flow-node-label red">Mortalidad neonatal &middot; TB &middot; VIH</div>
+        <div class="flow-node-sub">Variables mediadoras</div>
+      </div>
+      <div class="flow-arrow">&darr; determina</div>
+      <div class="flow-node green">
+        <div class="flow-node-label green">Esperanza de Vida</div>
+        <div class="flow-node-sub">Target</div>
+      </div>
+    </div>
+
+    <div class="warning-card" style="height:fit-content;">
+      <span class="card-label red">Si incluimos TB + PIB juntos</span>
+      <div class="card-body">
+        PIB bajo &rarr; TB alta &rarr; EV baja: ya est&aacute; capturado por PIB solo.<br><br>
+        Introducir mediadores con el determinante genera <strong class="fw-bold text-secondary">circularidad estad&iacute;stica</strong> y coeficientes no interpretables.
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+## Validación sin trampa
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">05 &middot; Validaci&oacute;n</span>
+  <h2 class="slide-title">Data Leakage &mdash; el error que nadie menciona</h2>
+  <p class="slide-sub">C&oacute;mo evitamos que el modelo aprenda el nivel base de cada pa&iacute;s.</p>
+
+  <div class="two-col" style="margin-bottom:1.1rem;">
+    <div class="warning-card">
+      <span class="card-label red">Split aleatorio est&aacute;ndar</span>
+      <div class="card-body">El modelo memoriza el nivel base del pa&iacute;s sin generalizar a pa&iacute;ses nuevos. R&sup2; se infla artificialmente.</div>
+    </div>
+    <div class="success-card">
+      <span class="card-label green">GroupKFold(n=5) por pa&iacute;s</span>
+      <div class="card-body">El modelo debe predecir pa&iacute;ses nunca vistos. Es la condici&oacute;n real de uso en producci&oacute;n.</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="callout-stat">
+      <span class="card-label muted">R&sup2; CV &mdash; m&eacute;trica definitiva</span>
+      <div class="stat-big text-green">0.760</div>
+    </div>
+    <div class="callout-stat">
+      <span class="card-label muted">RMSE CV</span>
+      <div class="stat-big text-green">3.45 a&ntilde;os</div>
+    </div>
+  </div>
+</div>
+```
+
+## Elección del Modelo
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">06 &middot; Elecci&oacute;n del Modelo</span>
+  <h2 class="slide-title">OLS gana a Random Forest</h2>
+  <p class="slide-sub">No por precisi&oacute;n &mdash; por accionabilidad.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="warning-card">
+      <span class="card-label red">Random Forest</span>
+      <div class="card-body">
+        Caja negra &mdash; sin coeficientes interpretables<br>
+        Decisores OMS no pueden actuar sobre feature importances<br>
+        Intervalos de confianza no anal&iacute;ticos
+      </div>
+    </div>
+
+    <div class="success-card">
+      <span class="card-label green">OLS Socioecon&oacute;mico</span>
+      <div class="card-body">
+        Coeficientes en a&ntilde;os/SD &mdash; directamente accionables<br>
+        Intervalos de confianza anal&iacute;ticos<br>
+        El cliente puede simular pol&iacute;ticas concretas
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+## Resultados del Modelo
+
+```{python}
+display(HTML(f"""
+<div class="slide-body">
+  <span class="section-label">07 &middot; Resultados del Modelo</span>
+  <h2 class="slide-title">&iquest;Cu&aacute;ntos a&ntilde;os gana cada palanca?</h2>
+  <p class="slide-sub">Coeficientes estandarizados OLS &mdash; a&ntilde;os de vida por desviaci&oacute;n est&aacute;ndar.</p>
+
+  <div class="two-col-wide" style="flex:1; align-items:start;">
+
+    <div class="card" style="overflow:hidden; padding:0;">
+      {coef_html}
+    </div>
+
+    <div class="col-stack">
+      <div class="insight-card">
+        <span class="card-label cyan">PIB (log)</span>
+        <div class="card-body">Rendimientos decrecientes. Los pa&iacute;ses ricos ganan menos por cada d&oacute;lar adicional.</div>
+      </div>
+      <div class="success-card">
+        <span class="card-label green">Vacunas &mdash; mejor ROI</span>
+        <div class="card-body">Impacto alt&iacute;simo por cada SD invertida. La intervenci&oacute;n m&aacute;s coste-eficiente del modelo.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+"""))
+```
+
+## Análisis de Residuos
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">08 &middot; An&aacute;lisis de Residuos</span>
+  <h2 class="slide-title">Tres pa&iacute;ses que explican el mundo</h2>
+  <p class="slide-sub">Lo que el modelo no puede predecir revela lo que los datos no capturan.</p>
+
+  <div class="three-col" style="flex:1; align-items:stretch; margin-top:0.5rem;">
+
+    <div class="residual-card">
+      <div class="residual-flag">&#127480;&#127487;</div>
+      <div class="residual-country">Eswatini</div>
+      <div class="residual-delta negative">&minus;18.5 a&ntilde;os</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Epidemia VIH/SIDA.<br>
+        <span class="text-muted">Variable estructural omitida en el modelo socioecon&oacute;mico.</span>
+      </div>
+    </div>
+
+    <div class="residual-card">
+      <div class="residual-flag">&#127463;&#127465;</div>
+      <div class="residual-country">Bangladesh</div>
+      <div class="residual-delta positive">+5.8 a&ntilde;os</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Sistema sanitario altamente eficiente.<br>
+        <span class="text-green" style="font-weight:600;">Dise&ntilde;o institucional &gt; renta</span>
+      </div>
+    </div>
+
+    <div class="residual-card">
+      <div class="residual-flag">&#127479;&#127482;</div>
+      <div class="residual-country">Rusia</div>
+      <div class="residual-delta neutral">&minus;7.0 a&ntilde;os</div>
+      <div class="residual-desc">
+        <strong style="color:var(--text-primary);">Causa:</strong> Alcoholismo masculino cr&oacute;nico.<br>
+        <span class="text-muted">Factor cultural no capturado por variables econ&oacute;micas.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+## Dashboard
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">09 &middot; Dashboard</span>
+  <h2 class="slide-title">Del an&aacute;lisis a la acci&oacute;n &mdash; en tiempo real</h2>
+  <p class="slide-sub">Simulador interactivo para decisores de pol&iacute;tica sanitaria.</p>
+
+  <div class="iframe-wrap" style="flex:1;">
+    <iframe src="https://health-analytics-dashboard-hocszsaufegplzrhfw27yy.streamlit.app/?embed=true" data-external="1"></iframe>
+  </div>
+</div>
+```
+
+## Honestidad metodológica
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">10 &middot; Honestidad metodol&oacute;gica</span>
+  <h2 class="slide-title">Lo que el modelo no puede hacer</h2>
+  <p class="slide-sub">Transparencia sobre limitaciones &mdash; parte del an&aacute;lisis, no del ap&eacute;ndice.</p>
+
+  <div class="two-col" style="flex:1; align-items:start;">
+
+    <div class="col-stack">
+      <div class="warning-card">
+        <span class="card-label red">Autocorrelaci&oacute;n temporal</span>
+        <div class="card-body">Durbin-Watson = 0.401. El modelo no controla efectos fijos por pa&iacute;s. Los residuos son temporalmente dependientes.</div>
+      </div>
+      <div class="amber-card">
+        <span class="card-label amber">Variables omitidas</span>
+        <div class="card-body">Calidad institucional, conflictos armados, tasas de VIH. Eswatini lo demuestra con &minus;18.5 a&ntilde;os de residuo.</div>
+      </div>
+    </div>
+
+    <div class="callout-panel" style="flex:1;">
+      <span class="card-label cyan" style="margin-bottom:0.8rem;">&iquest;Por qu&eacute; OLS igualmente?</span>
+      <div class="card-body">
+        La OMS necesita coeficientes accionables.<br><br>
+        Un modelo con efectos fijos o Bayesiano dar&iacute;a mejor ajuste pero no permitir&iacute;a responder:<br><br>
+        <strong class="fw-bold text-secondary">"&iquest;Cu&aacute;ntos a&ntilde;os gana Bangladesh si sube vacunaci&oacute;n un 10%?"</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+```
+
+## Conclusiones
+
+```{=html}
+<div class="slide-body">
+  <span class="section-label">11 &middot; Conclusiones</span>
+  <h2 class="slide-title">Cuatro cosas que aprendimos</h2>
+  <p class="slide-sub">Hallazgos con implicaciones directas de pol&iacute;tica sanitaria global.</p>
+
+  <div class="two-col" style="flex:1;">
+
+    <div class="conclusion-card" style="border-top:3px solid var(--cyan);">
+      <span class="card-label cyan">01</span>
+      <div class="card-title">La pobreza es la palanca m&aacute;s potente</div>
+      <div class="card-body">El PIB importa pero tiene rendimientos decrecientes. Reducir pobreza extrema mueve m&aacute;s a&ntilde;os de vida por d&oacute;lar invertido.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--green);">
+      <span class="card-label green">02</span>
+      <div class="card-title">Las vacunas tienen el mejor ROI por coste</div>
+      <div class="card-body">Impacto alt&iacute;simo por cada SD invertida. La intervenci&oacute;n m&aacute;s coste-eficiente del modelo socioecon&oacute;mico.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--violet);">
+      <span class="card-label violet">03</span>
+      <div class="card-title">OLS no es el modelo "de los pobres"</div>
+      <div class="card-body">Es la elecci&oacute;n correcta cuando el cliente necesita coeficientes interpretables y simulaci&oacute;n directa de pol&iacute;ticas.</div>
+    </div>
+
+    <div class="conclusion-card" style="border-top:3px solid var(--amber);">
+      <span class="card-label amber">04</span>
+      <div class="card-title">El dise&ntilde;o institucional supera a la renta</div>
+      <div class="card-body">Bangladesh muestra que un sistema sanitario bien dise&ntilde;ado puede ganar +5.8 a&ntilde;os sobre lo que predice el modelo econ&oacute;mico.</div>
+    </div>
+
+  </div>
+</div>
+```
+
+## {.no-header}
+
+```{=html}
+<div class="hero-slide">
+  <p class="hero-eyebrow">OMS &middot; Health Analytics for Public Health</p>
+  <h1 class="hero-title">Gracias.</h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Claudia Balseiros &nbsp;&middot;&nbsp; Jana Mairal &nbsp;&middot;&nbsp; Pablo Rocabert</p>
+</div>
+```
